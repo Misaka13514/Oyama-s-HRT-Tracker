@@ -15,7 +15,6 @@ export interface Env {
     MAX_STORED_CONTENT_BYTES?: string;
     ENFORCE_ENCRYPTED_BACKUPS?: string;
     TRUSTED_IP_SOURCE?: string;
-    TROCADOR_WEBHOOK_KEY?: string;
     VAPID_PUBLIC_KEY?: string;
     VAPID_PRIVATE_KEY?: string;
     VAPID_SUBJECT?: string;

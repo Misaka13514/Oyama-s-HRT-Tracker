@@ -19,8 +19,6 @@
   <a href="https://hrt.mahiro.uk"><b>Download your data</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="#support-the-project"><b>Support the project</b></a>
 </p>
 
 > [!IMPORTANT]
@@ -36,7 +34,6 @@
 
 - [Quick start](#quick-start)
 - [Introduction](#introduction)
-- [Support the project](#support-the-project)
 - [Features](#features)
   - [Why it is different](#why-it-is-different)
   - [Hormone levels](#hormone-levels)
@@ -71,24 +68,13 @@ From left to right: the overview with the current estimate, a month of estradiol
 > [!WARNING]
 > **Not medical advice.** This app shows estimates from a pharmacokinetic model. They can differ substantially from your real hormone levels and are no substitute for blood tests or a clinician. Do not start, stop or change any medication based on this app alone.
 
-# Support the project
-
-The tracker is free and will remain free: there are no subscriptions, paid features or advertisements, and donations never unlock or add anything. If you find it useful and wish to support it, you may make a donation. Donations are **optional and never required**.
-
-Why donations are needed: the public instance, the domain, and the AI calls used during development all incur real costs. If funding remains insufficient for an extended period, development will slow down.
-
-- Monero: `86fnX9pg9VqD5SjJNDjbxKemf5wEvHz7mDojKztJyov8PVKCGVeC7QKijLQrb9QT7KabaXhXFn3HoPbDvWAk6dYrUBgB9p5`
-- Bitcoin: `bc1qdgfj0rm0tguna4nk36lxmeq45h59hscusrthk2`
-
-See [DONATE.md](./docs/DONATE.md) for how donations are split (40% project, 30% @fantuanmtf, 30% @SmirnovaOyama).
-
 # Features
 
 ## Why it is different
 
 - **Private by default**: your records stay in your browser unless you turn on cloud backup or make a share link, and both are end-to-end encrypted.
 - **Open source**: every line is public under the MIT License, so anyone can check how the estimates are made.
-- **Free**: no subscriptions, no paid features, no ads. Donations are optional and never unlock anything; see [DONATE.md](./docs/DONATE.md).
+- **Free**: no subscriptions, no paid features, no ads.
 - **Available in nine languages**: Simplified Chinese, Traditional Chinese, Cantonese, English, Japanese, Korean, Turkish, Russian and Ukrainian.
 
 ## Hormone levels

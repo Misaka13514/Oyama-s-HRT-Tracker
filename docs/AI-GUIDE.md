@@ -259,7 +259,7 @@ handlers live in `src/server/routes/` and the root server modules listed below.
 
 | Group          | Prefix / examples                                                                                          | Main code                           |
 | -------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Public         | `/api/transparency`, `/api/notice`, `/api/vote`, `/api/donation`, avatar GET, tool version/compute         | `src/server/routes/public.ts`       |
+| Public         | `/api/transparency`, `/api/notice`, avatar GET, tool version/compute                                       | `src/server/routes/public.ts`       |
 | Share access   | `POST /api/shares/access`                                                                                  | `src/server/routes/sharesAccess.ts` |
 | Auth           | `/api/register`, `/api/login`, `/api/tool/v1/login`, passkey options/verify                                | `src/server/routes/auth.ts`         |
 | User profile   | `/api/user/profile`, `/api/user/password`, `DELETE /api/user/me`, `/api/user/avatar`                       | `src/server/routes/userProfile.ts`  |
