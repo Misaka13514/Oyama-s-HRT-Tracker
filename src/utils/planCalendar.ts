@@ -101,7 +101,7 @@ function firstDose(item: PlanItem, events: DoseEvent[], nowMs: number): Date {
 }
 
 export function planToCalendar(plan: PlanItem[], events: DoseEvent[], words: CalendarText, nowMs = Date.now()): string {
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oyama Tracker//Plan//EN', 'CALSCALE:GREGORIAN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HRT Tracker//Plan//EN', 'CALSCALE:GREGORIAN'];
     const stamp = utc(new Date(nowMs));
     for (const item of plan) {
         const title = words.title(item);
