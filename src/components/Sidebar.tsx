@@ -50,7 +50,7 @@ const Sidebar: React.FC<SidebarProps> = ({ navItems, currentView, onViewChange }
                     stays in line with them in the narrow strip too. */}
                 <div className="px-[1.375rem] pt-6 pb-5 touch-short:pt-4 touch-short:pb-3">
                     <h1
-                        aria-label="Oyama Tracker"
+                        aria-label="HRT Tracker"
                         className="flex items-center gap-3.5 font-sans text-sm leading-none tracking-[-0.02em]"
                     >
                         {/* Out of the tab order and hidden from screen readers:
@@ -74,7 +74,7 @@ const Sidebar: React.FC<SidebarProps> = ({ navItems, currentView, onViewChange }
                             />
                         </button>
                         <span className="side-label">
-                            <span className="font-semibold text-[var(--text)]">Oyama</span>{' '}
+                            <span className="font-semibold text-[var(--text)]">HRT</span>{' '}
                             <span className="font-normal text-[var(--text-muted)]">Tracker</span>
                         </span>
                     </h1>
