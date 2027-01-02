@@ -23,6 +23,41 @@ export interface UpdateDay {
 
 export const UPDATES: UpdateDay[] = [
     {
+        date: '2027-01-02',
+        lines: [
+            {
+                en: 'Personal PK (MCMC) calibration now learns a separate level offset for each ester within the same route, such as EV and EEn injections. Switching esters no longer forces both to share one multiplier, and an ester with few or no blood tests yet still draws on your shared baseline with a wider uncertainty band.',
+                zh: '个人 PK（MCMC）校准现会为同一给药途径下的不同酯类（例如 EV 与 EEn 注射）分别估算倍率。更换酯类后不再强制共用同一个系数；尚未充分检测的新酯仍会参考您的共享基线，并相应放宽不确定性范围。',
+                'zh-TW':
+                    '個人 PK（MCMC）校準現會為同一給藥途徑下的不同酯類（例如 EV 與 EEn 注射）分別估算倍率。更換酯類後不再強制共用同一個係數；尚未充分檢測的新酯仍會參考您的共享基準，並相應放寬不確定性範圍。',
+            },
+            {
+                en: 'Display abbreviations for estradiol enanthate and undecylate are now EEn and EUn across the app, PDF reports, and CSV exports, without changing backup compatibility. Common brand names were added for EV injections, oral E2, oral EV, and cyproterone acetate.',
+                zh: '界面、PDF 报告与 CSV 导出中的显示缩写现统一为 EEn 与 EUn（不影响备份兼容性），并补充了注射 EV、口服 E2、口服 EV 与醋酸环丙孕酮的常见商品名。',
+                'zh-TW':
+                    '介面、PDF 報告與 CSV 匯出中的顯示縮寫現統一為 EEn 與 EUn（不影響備份相容性），並補充了注射 EV、口服 E2、口服 EV 與醋酸環丙孕酮的常見商品名。',
+            },
+            {
+                en: 'CSV exports now include the time of each dose and blood test in your device\u2019s local time zone, matching the PDF report.',
+                zh: 'CSV 导出新增了时间列，按设备本地时区显示每次用药与检查的时间，与 PDF 报告一致。',
+                'zh-TW':
+                    'CSV 匯出新增了時間欄，按裝置本地時區顯示每次用藥與檢查的時間，與 PDF 報告一致。',
+            },
+            {
+                en: 'Active web sessions now refresh automatically so you are no longer signed out after a week of regular use.',
+                zh: '活跃的网页登录会话现会自动续期，不再在日常使用一周后自动退出登录。',
+                'zh-TW':
+                    '活躍的網頁登入工作階段現會自動續期，不再在日常使用一週後自動登出。',
+            },
+            {
+                en: 'The app is now hosted as HRT Tracker at hrt.apeiria.net. Donations and the closed funding vote have been removed.',
+                zh: '本实例现以 HRT Tracker 名称部署于 hrt.apeiria.net，并已移除捐赠与已结束的经费投票模块。',
+                'zh-TW':
+                    '本實例現以 HRT Tracker 名稱部署於 hrt.apeiria.net，並已移除捐贈與已結束的經費投票模組。',
+            },
+        ],
+    },
+    {
         date: '2026-12-28',
         lines: [
             {

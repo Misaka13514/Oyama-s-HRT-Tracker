@@ -8,6 +8,60 @@ Notable changes to this project. Full release notes for each version are on the
 
 ---
 
+## Fork updates — HRT Tracker (`hrt.apeiria.net`, as of 2027-01-02)
+
+- Personal PK (MCMC) calibration now stratifies level offsets by `(route, ester)`
+  instead of `route` alone (#8). Switching esters under the same route (e.g. EV
+  to EEn) no longer forces both esters to share one multiplier; sparse or
+  untested esters still borrow strength from the shared personal baseline with a
+  wider uncertainty band. Calibration settings list per-ester rows when a route
+  has more than one ester, reusing `EEn`/`EUn` display labels.
+  个人 PK（MCMC）校准现按（给药途径, 酯类）组合分层（#8），不再强制同一途径下
+  的不同酯共享同一个倍率；样本较少或尚未检测的新酯仍会向共享个人基线借力并
+  相应放宽不确定性区间。同一途径包含多种酯时，校准设置会分别列出倍率并复用
+  `EEn`/`EUn` 显示缩写。
+- Display ester abbreviations changed from `EN`/`EU` to `EEn`/`EUn` across the
+  interface, PDF, and CSV exports without affecting internal storage or JSON
+  backup compatibility; common brand names were added for injection EV, oral
+  E2, oral EV, and CPA (#7).
+  界面、PDF 与 CSV 导出中的显示缩写从 `EN`/`EU` 改为 `EEn`/`EUn`（内部存储与
+  JSON 备份兼容不变），并补充了注射 EV、口服 E2、口服 EV 与 CPA 的常见商品名
+  （#7）。
+- CSV export now includes a `Time` column (`HH:MM`, device local time zone,
+  matching the PDF report) for both dose events and lab results (#6).
+  CSV 导出为给药与化验记录新增了时间列（`HH:MM`，设备本地时区，与 PDF 一致）
+  （#6）。
+- Sliding session refresh (`POST /api/auth/refresh`) with a 7-day JWT and 30-day
+  idle timeout keeps active web sessions signed in (#4).
+  新增滑动会话续期（`POST /api/auth/refresh`），7 天 JWT 与 30 天闲置过期，
+  解决活跃网页会话一周掉登录的问题（#4）。
+- Cherry-picked 4 community bug fixes from `fantuan`: half-day plan rhythm and
+  saved-hold alignment (`592e5b2`), preserving the saved instant during a DST
+  repeated hour (`8e5823a`), rejecting orphan timestamps and duplicate
+  calibration writes in backups (`70d9677`), and aligning backup merges with
+  current calibration rules (`0ec0168`).
+  从 `fantuan` 分支合并 4 个修复：半天计划步长与含服时间对齐（`592e5b2`）、
+  夏令时重复小时编辑时保留原始时刻（`8e5823a`）、拒绝备份中的孤立时间戳与重复
+  校准写入（`70d9677`）、对齐备份合并与当前校准规则（`0ec0168`）。
+- Rebranded user-visible names, PDF/calendar metadata, and repository links to
+  HRT Tracker / `hrt.apeiria.net`, and removed unmaintained Docker/desktop/CLI
+  sections from the READMEs (#2, #5).
+  将用户可见品牌、PDF/日历元数据与仓库链接更新为 HRT Tracker /
+  `hrt.apeiria.net`，并从 README 移除不再维护的 Docker、桌面端与命令行说明
+  （#2、#5）。
+- Removed donations and the closed 2026-11 community funding vote while keeping
+  historical migrations intact (#1).
+  移除捐赠与已结束的 2026-11 社区经费投票模块，保留历史数据库迁移（#1）。
+- CI and deployment: added PR policy checks, job summaries, and SHA-pinned
+  GitHub Actions (#3); configured Cloudflare Workers deployment for
+  `hrt.apeiria.net` with separate prod/preview D1 and R2 bindings and preview
+  URLs (`f82364f`, `3a919bb`).
+  CI 与部署：新增 PR 策略检查、任务摘要并锁定最新 Action SHA（#3）；配置
+  `hrt.apeiria.net` 的 Cloudflare Workers 生产/预览独立 D1/R2 绑定与预览地址
+  （`f82364f`、`3a919bb`）。
+
+---
+
 ## Unreleased after 1.6.0 (main, as of 2026-12-28)
 
 - The hosted site is no longer available (`src/shared/siteClosed.ts`): one page
