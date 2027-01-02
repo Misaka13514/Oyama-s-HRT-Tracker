@@ -336,6 +336,7 @@ describe('signing in', () => {
             authService: { login: async () => session, register: async () => session },
             rememberDevicePass: () => {},
             sessionIdFromToken: () => null,
+            tokenExpiryMs: () => null,
         }));
         vi.doMock('../src/utils/cloudBackup', () => ({
             cacheCloudKey: () => {},
