@@ -1,0 +1,160 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: pr-checks-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  policy:
+    name: PR checklist checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify PR policy checks and write summary
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          base = os.environ["BASE_SHA"]
+          head = os.environ["HEAD_SHA"]
+          summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+
+          def git(*args: str) -> str:
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          def read_at(ref: str, path: str) -> str:
+              try:
+                  return git("show", f"{ref}:{path}")
+              except subprocess.CalledProcessError:
+                  return ""
+
+          rows: list[tuple[str, str, str]] = []
+          notes: list[str] = []
+          failed = False
+
+          # 1. Version consistency & change detection
+          ver_proc = subprocess.run(
+              ["python3", "scripts/set_version.py", "--check"],
+              capture_output=True,
+              text=True,
+          )
+          base_ver = json.loads(read_at(base, "package.json")).get("version", "?")
+          head_ver = json.loads(read_at(head, "package.json")).get("version", "?")
+
+          if ver_proc.returncode != 0:
+              failed = True
+              msg = (ver_proc.stderr or ver_proc.stdout).strip().splitlines()[0]
+              print(f"::error title=Version mismatch::{msg}")
+              rows.append(("Version consistency", "❌ Fail", msg))
+          elif base_ver != head_ver:
+              msg = f"Changed `{base_ver}` → `{head_ver}` (confirm if this is an intentional release)"
+              print(f"::warning file=package.json,title=Version changed::{msg}")
+              rows.append(("Version number", "⚠️ Changed", msg))
+          else:
+              rows.append(("Version number", "✅ Pass", f"Unchanged (`{head_ver}`) and in sync"))
+
+          # 2. Diff file status list
+          diff_raw = git("diff", "--name-status", f"{base}...{head}")
+          changes = [line.split("\t") for line in diff_raw.splitlines() if line]
+          changed_files = [parts[-1] for parts in changes]
+
+          # 3. Migration immutability (existing migrations must not be edited/deleted)
+          bad_migrations = []
+          added_migrations = []
+          for parts in changes:
+              status = parts[0]
+              path = parts[-1]
+              if path.startswith("migrations/") and path.endswith(".sql"):
+                  if status == "A":
+                      added_migrations.append(path)
+                  else:
+                      bad_migrations.append(f"{status} {path}")
+                      print(f"::error file={path},title=Existing migration modified::Add a new migration file instead of modifying or deleting {path}.")
+
+          if bad_migrations:
+              failed = True
+              rows.append(("Migrations", "❌ Fail", "Modified/deleted existing: " + ", ".join(f"`{m}`" for m in bad_migrations)))
+          elif added_migrations:
+              rows.append(("Migrations", "✅ Pass", "Added: " + ", ".join(f"`{m}`" for m in added_migrations)))
+          else:
+              rows.append(("Migrations", "➖ N/A", "No migration changes"))
+
+          # 4. i18n key parity for en.ts and zh.ts
+          key_re = re.compile(r"^\s*'([^']+)':", re.MULTILINE)
+          def keys_of(ref: str, path: str) -> set[str]:
+              return set(key_re.findall(read_at(ref, path)))
+
+          en_added = keys_of(head, "src/i18n/locales/en.ts") - keys_of(base, "src/i18n/locales/en.ts")
+          zh_added = keys_of(head, "src/i18n/locales/zh.ts") - keys_of(base, "src/i18n/locales/zh.ts")
+          en_only = sorted(en_added - zh_added)
+          zh_only = sorted(zh_added - en_added)
+
+          if en_only or zh_only:
+              failed = True
+              details = []
+              if en_only:
+                  details.append("Missing in `zh.ts`: " + ", ".join(f"`{k}`" for k in en_only[:10]))
+                  print(f"::error file=src/i18n/locales/zh.ts,title=Missing Chinese translations::Keys added in en.ts but missing in zh.ts: {', '.join(en_only[:10])}")
+              if zh_only:
+                  details.append("Missing in `en.ts`: " + ", ".join(f"`{k}`" for k in zh_only[:10]))
+                  print(f"::error file=src/i18n/locales/en.ts,title=Missing English translations::Keys added in zh.ts but missing in en.ts: {', '.join(zh_only[:10])}")
+              rows.append(("i18n parity (`en`/`zh`)", "❌ Fail", "; ".join(details)))
+          elif en_added or zh_added:
+              rows.append(("i18n parity (`en`/`zh`)", "✅ Pass", f"{len(en_added)} new key(s) present in both `en.ts` and `zh.ts`"))
+          else:
+              rows.append(("i18n parity (`en`/`zh`)", "➖ N/A", "No new keys added"))
+
+          # 5. Domain model reminder (human judgment: check citations)
+          domain_changed = [p for p in changed_files if p.startswith("src/domain/")]
+          if domain_changed:
+              preview = ", ".join(f"`{p}`" for p in domain_changed[:8])
+              print(f"::notice title=Model files changed::Verify sources are cited for: {', '.join(domain_changed[:8])}")
+              rows.append(("Model changes (`src/domain/`)", "👀 Review", f"{len(domain_changed)} file(s): {preview}"))
+              notes.append("> [!IMPORTANT]\n> This PR modifies `src/domain/`. Please confirm model formulas/parameters cite their sources.")
+          else:
+              rows.append(("Model changes (`src/domain/`)", "➖ N/A", "No model changes"))
+
+          # Render Job Summary
+          lines = [
+              "## PR Checklist Summary",
+              "",
+              "| Check | Status | Details |",
+              "| --- | --- | --- |",
+          ]
+          for name, status, detail in rows:
+              lines.append(f"| {name} | {status} | {detail} |")
+          if notes:
+              lines.append("")
+              lines.extend(notes)
+          summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          if failed:
+              sys.exit(1)
+          PY
