@@ -985,6 +985,7 @@ export const ZH_TW = {
 
     'export.col.type': '類型',
     'export.col.date': '日期',
+    'export.col.time': '時間',
     'export.col.item': '項目',
     'export.col.value': '數値',
     'export.col.unit': '單位',

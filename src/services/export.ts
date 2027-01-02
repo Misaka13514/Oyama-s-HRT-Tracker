@@ -1,5 +1,5 @@
 import { DoseEvent, LabResult, activeCompoundName, isT_LabUnit } from '../domain';
-import { formatDate } from '../utils/helpers';
+import { formatDate, formatTime } from '../utils/helpers';
 import { Lang } from '../i18n/translations';
 
 // Define the type for user-friendly export data
@@ -9,16 +9,18 @@ interface ExportData {
     weight: number;
     lang: Lang;
     t: (key: string) => string;
+    timeZone?: string;
 }
 
 export const exportToCSV = (data: ExportData): string => {
-    const { events, labResults, lang, t } = data;
+    const { events, labResults, lang, t, timeZone } = data;
     const rows = [];
 
     // Header
     rows.push([
         t('export.col.type'),
         t('export.col.date'),
+        t('export.col.time'),
         t('export.col.item'),
         t('export.col.value'),
         t('export.col.unit'),
@@ -27,16 +29,25 @@ export const exportToCSV = (data: ExportData): string => {
 
     // Events
     events.forEach(e => {
-        const date = formatDate(new Date(e.timeH * 3600000), lang);
-        rows.push([t('export.val.dose'), date, activeCompoundName(e.ester), e.doseMG, 'mg', `${e.route} - ${e.ester}`]);
+        const ts = new Date(e.timeH * 3600000);
+        rows.push([
+            t('export.val.dose'),
+            formatDate(ts, lang, timeZone),
+            formatTime(ts, timeZone),
+            activeCompoundName(e.ester),
+            e.doseMG,
+            'mg',
+            `${e.route} - ${e.ester}`,
+        ]);
     });
 
     // Labs
     labResults.forEach(l => {
-        const date = formatDate(new Date(l.timeH * 3600000), lang);
+        const ts = new Date(l.timeH * 3600000);
         rows.push([
             t('export.val.lab'),
-            date,
+            formatDate(ts, lang, timeZone),
+            formatTime(ts, timeZone),
             isT_LabUnit(l.unit) ? 'Testosterone' : 'Estradiol',
             l.concValue,
             l.unit,

@@ -930,6 +930,7 @@ export const KO = {
 
     'export.col.type': '유형',
     'export.col.date': '날짜',
+    'export.col.time': '시간',
     'export.col.item': '항목',
     'export.col.value': '값',
     'export.col.unit': '단위',

@@ -1282,6 +1282,7 @@ export const RU = {
         'Оценки эстрадиола основаны на фармакокинетических моделях, опубликованных Transfeminine Science.',
     'export.col.type': 'Тип',
     'export.col.date': 'Дата',
+    'export.col.time': 'Время',
     'export.col.item': 'Пункт',
     'export.col.value': 'Значение',
     'export.col.unit': 'Единица',

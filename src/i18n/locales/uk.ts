@@ -1280,6 +1280,7 @@ export const UK = {
         'Оцінки естрадіолу ґрунтуються на фармакокінетичних моделях, опублікованих Transfeminine Science.',
     'export.col.type': 'Тип',
     'export.col.date': 'Дата',
+    'export.col.time': 'Час',
     'export.col.item': 'Пункт',
     'export.col.value': 'Значення',
     'export.col.unit': 'Одиниця',

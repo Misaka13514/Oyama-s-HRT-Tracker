@@ -975,6 +975,7 @@ export const TR = {
 
     'export.col.type': 'Tür',
     'export.col.date': 'Tarih',
+    'export.col.time': 'Saat',
     'export.col.item': 'Öğe',
     'export.col.value': 'Değer',
     'export.col.unit': 'Birim',

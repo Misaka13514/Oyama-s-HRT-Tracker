@@ -871,6 +871,7 @@ export const JA = {
 
     'export.col.type': '種類',
     'export.col.date': '日付',
+    'export.col.time': '時刻',
     'export.col.item': '項目',
     'export.col.value': '値',
     'export.col.unit': '単位',

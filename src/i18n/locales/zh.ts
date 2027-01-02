@@ -1258,6 +1258,7 @@ export const ZH = {
 
     'export.col.type': '类型',
     'export.col.date': '日期',
+    'export.col.time': '时间',
     'export.col.item': '项目',
     'export.col.value': '数值',
     'export.col.unit': '单位',
