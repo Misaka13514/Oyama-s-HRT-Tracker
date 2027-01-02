@@ -2,6 +2,7 @@ name = "hrt-tracker"
 main = "src/server/worker.ts"
 compatibility_date = "2025-12-04"
 compatibility_flags = ["nodejs_compat"]
+preview_urls = true
 
 routes = [
   { pattern = "hrt.apeiria.net", custom_domain = true },
