@@ -1311,6 +1311,7 @@ export const EN_BASE = {
 
     'export.col.type': 'Type',
     'export.col.date': 'Date',
+    'export.col.time': 'Time',
     'export.col.item': 'Item',
     'export.col.value': 'Value',
     'export.col.unit': 'Unit',
