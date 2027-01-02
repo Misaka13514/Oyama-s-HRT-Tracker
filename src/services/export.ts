@@ -1,6 +1,13 @@
-import { DoseEvent, LabResult, activeCompoundName, isT_LabUnit } from '../domain';
+import { DoseEvent, Ester, LabResult, activeCompoundName, isT_LabUnit } from '../domain';
 import { formatDate, formatTime } from '../utils/helpers';
 import { Lang } from '../i18n/translations';
+
+const ESTER_DISPLAY_CODE: Partial<Record<Ester, string>> = {
+    [Ester.EN]: 'EEn',
+    [Ester.EU]: 'EUn',
+};
+
+const displayEsterCode = (ester: Ester): string => ESTER_DISPLAY_CODE[ester] ?? ester;
 
 // Define the type for user-friendly export data
 interface ExportData {
@@ -37,7 +44,7 @@ export const exportToCSV = (data: ExportData): string => {
             activeCompoundName(e.ester),
             e.doseMG,
             'mg',
-            `${e.route} - ${e.ester}`,
+            `${e.route} - ${displayEsterCode(e.ester)}`,
         ]);
     });
 

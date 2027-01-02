@@ -50,7 +50,7 @@ describe('exportToCSV', () => {
         const lines = csv.split('\n');
         expect(lines).toEqual([
             'Type,Date,Time,Item,Value,Unit,Route/ester',
-            `Dose,${formatDate(doseTs, 'en', 'UTC')},${formatTime(doseTs, 'UTC')},Estradiol,10,mg,injection - EN`,
+            `Dose,${formatDate(doseTs, 'en', 'UTC')},${formatTime(doseTs, 'UTC')},Estradiol,10,mg,injection - EEn`,
             `Lab,${formatDate(labTs, 'en', 'UTC')},${formatTime(labTs, 'UTC')},Estradiol,141,pg/ml,-`,
         ]);
     });
