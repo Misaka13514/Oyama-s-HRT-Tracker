@@ -123,8 +123,10 @@ export interface CalibrationResult {
     drift?: Record<BayesDriftFamily, number>;
     /** Personal PK only: personal absorption-rate multiplier (1 = the model's uptake speed). */
     absMul?: number;
-    /** Personal PK only, with more than one route: each route's personal level multiplier. */
+    /** Personal PK only, with more than one route: each route's personal level multiplier (aggregated from groupScales). */
     routeScales?: Partial<Record<Route, number>>;
+    /** Personal PK only, with more than one (route, ester) group: each group's multiplier keyed by `${route}:${ester}`. */
+    groupScales?: Record<string, number>;
     /** Personal PK only: worst split R-hat over the sampled parameters (near 1 = the chains agree). */
     rHat?: number;
 }

@@ -7,7 +7,7 @@ const ESTER_DISPLAY_CODE: Partial<Record<Ester, string>> = {
     [Ester.EU]: 'EUn',
 };
 
-const displayEsterCode = (ester: Ester): string => ESTER_DISPLAY_CODE[ester] ?? ester;
+export const displayEsterCode = (ester: string): string => ESTER_DISPLAY_CODE[ester as Ester] ?? ester;
 
 // Define the type for user-friendly export data
 interface ExportData {
