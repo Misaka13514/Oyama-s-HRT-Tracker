@@ -450,8 +450,28 @@ export async function drawLevelPicture(p: LevelPicture, options: Partial<Picture
                         ctx.fill(new Path2D(path));
                         ctx.restore();
                     };
-                    drawBand(bandOutlinePath(pl.history, pl.bandSd, X, Y), x0, Math.min(xNow, x1), 1);
-                    drawBand(bandOutlinePath(pl.forecast, pl.bandSd, X, Y), Math.max(xNow, x0), x1, 0.7);
+                    drawBand(
+                        bandOutlinePath(
+                            pl.history,
+                            pl.bandSd,
+                            t => X(t) * S,
+                            v => Y(v) * S,
+                        ),
+                        x0,
+                        Math.min(xNow, x1),
+                        1,
+                    );
+                    drawBand(
+                        bandOutlinePath(
+                            pl.forecast,
+                            pl.bandSd,
+                            t => X(t) * S,
+                            v => Y(v) * S,
+                        ),
+                        Math.max(xNow, x0),
+                        x1,
+                        0.7,
+                    );
                 }
 
                 // The curve, cut at the plot's edges.
