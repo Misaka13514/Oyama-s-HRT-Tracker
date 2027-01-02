@@ -40,7 +40,7 @@ export const EN_BASE = {
     'plan.calendar_title': 'Remind me in my calendar',
     'plan.calendar_desc':
         'Saves your plan as a calendar file so your calendar app reminds you, and nothing is sent anywhere',
-    'plan.calendar_note': 'From your plan in Oyama Tracker. Please log the dose in the app after taking it.',
+    'plan.calendar_note': 'From your plan in HRT Tracker. Please log the dose in the app after taking it.',
     'plan.calendar_done': 'Open the saved file to add it to your calendar, and save it again whenever the plan changes',
     'dose.line_what': '{dose} of {drug}',
     'dose.line_when': '{route} on {when}',
@@ -877,7 +877,7 @@ export const EN_BASE = {
     'pk_calc.route.pellet': 'Pellet',
     'pk_calc.route.sublingual': 'Sublingual',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker does not provide medical advice. It includes some medical content, but does not guarantee that it is accurate or up to date, and it may not fully apply to your situation. Please note:",
+        'HRT Tracker does not provide medical advice. It includes some medical content, but does not guarantee that it is accurate or up to date, and it may not fully apply to your situation. Please note:',
     'disclaimer.text.point1':
         'Medical information is for reference only and cannot replace the diagnosis or treatment advice of qualified medical personnel.',
     'disclaimer.text.point2': 'Even if the content is accurate, it may not apply to your health condition.',

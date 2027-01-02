@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.png" />
-    <img src="./docs/images/hero-light.png" alt="Oyama's HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
+    <img src="./docs/images/hero-light.png" alt="HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
   </picture>
 </p>
 
@@ -16,23 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="https://hrt.mahiro.uk"><b>Download your data</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
+  <a href="https://hrt.apeiria.net"><b>Open in your browser</b></a>
 </p>
 
-> [!IMPORTANT]
-> The hosted site, [hrt.mahiro.uk](https://hrt.mahiro.uk), is no longer available and only offers a download of your data.
-
-# Quick start
-
-- **Deploy with Docker:** run `./install.sh --check` (read-only dependency preflight), then `./install.sh` from the repository root. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) or [简体中文](./docs/DEPLOYMENT.zh-CN.md).
-- **Expose the service publicly or anonymously:** detailed English/Chinese guides cover [clearnet HTTPS](./docs/DEPLOYMENT-CLEARNET.md) ([中文](./docs/DEPLOYMENT-CLEARNET.zh-CN.md)), [VPS deployment](./docs/DEPLOYMENT-VPS.md) ([中文](./docs/DEPLOYMENT-VPS.zh-CN.md)), [Tor onion services](./docs/DEPLOYMENT-TOR.md) ([中文](./docs/DEPLOYMENT-TOR.zh-CN.md)), and [I2P](./docs/DEPLOYMENT-I2P.md) ([中文](./docs/DEPLOYMENT-I2P.zh-CN.md)).
-- **Build a macOS DMG for personal use:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh` (checks Xcode CLT, Node, Rust and Rust targets first). See [docs/PACKAGING.md](./docs/PACKAGING.md) or [简体中文](./docs/PACKAGING.zh-CN.md) for macOS, Windows MSI/EXE, Linux AppImage/deb/rpm, and Android APK dependencies and commands.
+> [!NOTE]
+> This repository is a self-hosted fork of `SmirnovaOyama/Oyama-s-HRT-Tracker` running on Cloudflare Workers. Docker and desktop builds are not maintained here.
 
 # Table of Contents
 
-- [Quick start](#quick-start)
 - [Introduction](#introduction)
 - [Features](#features)
   - [Why it is different](#why-it-is-different)
@@ -44,7 +35,6 @@
   - [Where the model comes from](#where-the-model-comes-from)
 - [Command-line tools](#command-line-tools)
 - [Self-hosting](#self-hosting)
-- [Packaging desktop apps](#packaging-desktop-apps)
 - [Contributing](#contributing)
 - [For AI contributors](#for-ai-contributors)
 - [Maintainers](#maintainers)
@@ -52,9 +42,9 @@
 
 # Introduction
 
-**Oyama's HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
+**HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
 
-**Runs in the browser, as an installable app, on macOS and Windows, or on your own server.**
+**Runs in the browser, as an installable app, or on Cloudflare Workers.**
 
 <p align="center">
   <picture>
@@ -370,16 +360,6 @@ If you deploy this app publicly, please:
 
 2. **Respect the license**: Ensure you follow any licensing terms associated with the original algorithm code.
 
-# Packaging desktop apps
-
-Desktop builds are [Tauri 2](https://tauri.app/) shells around the same web build. Full dependency lists, commands, signing notes, and troubleshooting for every target are in [docs/PACKAGING.md](./docs/PACKAGING.md) ([简体中文](./docs/PACKAGING.zh-CN.md)).
-
-- **macOS DMG:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh --api-origin https://your.server`. The script checks macOS, Xcode Command Line Tools, Node.js 22.23.4+, Rust, and the required Rust target(s) before installing or building. Output: `src-tauri/target/<target>/release/bundle/dmg/*.dmg`. Use `--universal` for an Apple silicon + Intel DMG, or omit `--api-origin` for a local-first build.
-- **Windows MSI / NSIS `.exe`:** build on Windows with Visual Studio Build Tools (Desktop development with C++, MSVC + Windows SDK), WebView2 Runtime, Rust MSVC, and Node.js 22. `npm run tauri:build` produces an MSI under `src-tauri/target/release/bundle/msi/`; add `-- --bundles nsis` for `src-tauri/target/release/bundle/nsis/*.exe`.
-- **Linux AppImage / deb / rpm:** install WebKitGTK 4.1 and your distro's build tools (see the packaging guide for Debian/Ubuntu, Fedora, and Arch commands), then run `npm run tauri:build -- --bundles appimage` (or `appimage,deb,rpm`). Outputs are under `src-tauri/target/release/bundle/`.
-- **Android APK:** not configured in this repository yet (no `src-tauri/gen/android`). The packaging guide lists the JDK 17, Android SDK/NDK, and Rust target steps, plus PWA and Trusted Web Activity alternatives.
-- **Release CI:** `.github/workflows/release.yml` builds the macOS universal DMG and Windows MSI for version tags. It requires the `VITE_API_ORIGIN` repository variable and signs/notarizes macOS when the optional `APPLE_*` secrets are present; there are no Linux or Android release jobs.
-
 # Contributing
 
 Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
@@ -405,20 +385,20 @@ The guide is in English so different agents and tools can share one canonical re
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">Contributors</a></b>
+  <b><a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">Contributors</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="Contributors" />
+  <a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Misaka13514/HRT-Tracker" alt="Contributors" />
   </a>
 </p>
 
-To report a bug or suggest an improvement, [open an issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose).
+To report a bug or suggest an improvement, [open an issue](https://github.com/Misaka13514/HRT-Tracker/issues/new/choose).
 
 Wishing steady progress and good health to everyone who uses this tool.
 
 # Legal
 
-**Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
+**HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
 
 This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./docs/PRIVACY.md).

@@ -41,7 +41,7 @@ export const JA = {
     'plan.calendar_title': 'カレンダーで知らせる',
     'plan.calendar_desc':
         'カレンダーのファイルとして保存すると、カレンダーアプリが通知を行います。データは外部に送信されません',
-    'plan.calendar_note': 'Oyama Tracker のプランからの通知です。投与後、アプリに記録してください。',
+    'plan.calendar_note': 'HRT Tracker のプランからの通知です。投与後、アプリに記録してください。',
     'plan.calendar_done':
         '保存したファイルを開くとカレンダーに追加されます。プランを変更した場合は、再度保存してください',
     'dose.line_what': '{drug} {dose}',
@@ -562,7 +562,7 @@ export const JA = {
 
     'disclaimer.title': '免責事項',
     'disclaimer.text.intro':
-        "Oyama's HRT Tracker は医学的助言を提供するものではありません。医学に関する内容も含まれますが、その正確性や最新性は保証されず、ご利用の方の状況に完全には当てはまらない場合があります。以下の点にご注意ください：",
+        'HRT Tracker は医学的助言を提供するものではありません。医学に関する内容も含まれますが、その正確性や最新性は保証されず、ご利用の方の状況に完全には当てはまらない場合があります。以下の点にご注意ください：',
     'disclaimer.text.point1':
         '医学情報は参考用であり、資格のある医療従事者の診断や治療の助言に代わるものではありません。',
     'disclaimer.text.point2': '内容が正確であっても、ご自身の健康状態に当てはまるとは限りません。',

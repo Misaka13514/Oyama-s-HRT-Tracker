@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./images/hero-dark.png" />
-    <img src="./images/hero-light.png" alt="手机上的 Oyama's HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
+    <img src="./images/hero-light.png" alt="手机上的 HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
   </picture>
 </p>
 
@@ -16,23 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="https://hrt.mahiro.uk"><b>下载您的数据</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS 与 Windows 桌面版</b></a>
+  <a href="https://hrt.apeiria.net"><b>在浏览器中打开</b></a>
 </p>
 
-> [!IMPORTANT]
-> 托管网站 [hrt.mahiro.uk](https://hrt.mahiro.uk) 已停止服务，仅提供数据下载。
-
-# 快速开始
-
-- **用 Docker 部署：** 在仓库根目录运行 `./install.sh --check`（只读依赖预检），然后运行 `./install.sh`。详见 [docs/DEPLOYMENT.zh-CN.md](./DEPLOYMENT.zh-CN.md) 或 [English](./DEPLOYMENT.md)。
-- **公网或匿名网络对外部署：** 中英文详细指南涵盖[明网 HTTPS 服务](./DEPLOYMENT-CLEARNET.zh-CN.md)（[English](./DEPLOYMENT-CLEARNET.md)）、[VPS 部署](./DEPLOYMENT-VPS.zh-CN.md)（[English](./DEPLOYMENT-VPS.md)）、[Tor 洋葱服务](./DEPLOYMENT-TOR.zh-CN.md)（[English](./DEPLOYMENT-TOR.md)）和 [I2P](./DEPLOYMENT-I2P.zh-CN.md)（[English](./DEPLOYMENT-I2P.md)）。
-- **macOS 个人打包 DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh`（会先检查 Xcode CLT、Node、Rust 与 Rust 目标）。macOS、Windows MSI/EXE、Linux AppImage/deb/rpm 与 Android APK 的依赖与命令见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md) 或 [English](./PACKAGING.md)。
+> [!NOTE]
+> 本仓库是基于 `SmirnovaOyama/Oyama-s-HRT-Tracker` 的自托管分支，运行于 Cloudflare Workers，不维护 Docker 与桌面客户端构建。
 
 # 目录
 
-- [快速开始](#快速开始)
 - [介绍](#介绍)
 - [功能](#功能)
   - [有什么不同](#有什么不同)
@@ -44,7 +35,6 @@
   - [模型来源](#模型来源)
 - [命令行工具](#命令行工具)
 - [自行部署](#自行部署)
-- [打包桌面客户端](#打包桌面客户端)
 - [参与贡献](#参与贡献)
 - [给 AI 开发者](#给-ai-开发者)
 - [维护者](#维护者)
@@ -52,9 +42,9 @@
 
 # 介绍
 
-**Oyama's HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
+**HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
 
-**可以在浏览器中使用，也可以安装为应用、在 macOS 与 Windows 上运行，或部署到您自己的服务器。**
+**可以在浏览器中使用，也可以安装为应用，或部署在 Cloudflare Workers 上。**
 
 <p align="center">
   <picture>
@@ -331,16 +321,6 @@ Cloudflare 生产数据库或存储桶。
 
 2. **遵守许可协议**：确保您遵循原始算法代码所适用的全部许可条款。
 
-# 打包桌面客户端
-
-桌面客户端是基于同一份网页构建的 [Tauri 2](https://tauri.app/) 外壳。各目标平台的完整依赖、命令、签名说明与故障排查见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md)（[English](./PACKAGING.md)）。
-
-- **macOS DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh --api-origin https://your.server`。脚本会在安装依赖或构建之前检查 macOS、Xcode Command Line Tools、Node.js 22.23.4+、Rust 与所需 Rust 目标。输出：`src-tauri/target/<target>/release/bundle/dmg/*.dmg`。加 `--universal` 可生成 Apple 芯片 + Intel 通用 DMG；不传 `--api-origin` 则为本地优先构建。
-- **Windows MSI / NSIS `.exe`：** 在 Windows 上用 Visual Studio Build Tools（使用 C++ 的桌面开发，MSVC + Windows SDK）、WebView2 Runtime、Rust MSVC 与 Node.js 22 构建。`npm run tauri:build` 会在 `src-tauri/target/release/bundle/msi/` 生成 MSI；加 `-- --bundles nsis` 生成 `src-tauri/target/release/bundle/nsis/*.exe`。
-- **Linux AppImage / deb / rpm：** 按打包指南安装 WebKitGTK 4.1 与对应发行版的构建工具（含 Debian/Ubuntu、Fedora、Arch 命令），然后运行 `npm run tauri:build -- --bundles appimage`（或 `appimage,deb,rpm`）。输出位于 `src-tauri/target/release/bundle/`。
-- **Android APK：** 仓库尚未配置（没有 `src-tauri/gen/android`）。打包指南列出 JDK 17、Android SDK/NDK 与 Rust 目标步骤，以及 PWA 与 Trusted Web Activity 替代方案。
-- **发布 CI：** `.github/workflows/release.yml` 在版本标签上构建 macOS 通用 DMG 与 Windows MSI。它要求仓库变量 `VITE_API_ORIGIN`，配置可选 `APPLE_*` Secrets 后会为 macOS 签名并公证；没有 Linux 或 Android 发布任务。
-
 # 参与贡献
 
 欢迎参与贡献，不具备编程经验同样可以提供帮助。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)，请遵守[行为准则](../.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](../.github/SECURITY.md)。
@@ -366,20 +346,20 @@ Cloudflare 生产数据库或存储桶。
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">贡献者</a></b>
+  <b><a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">贡献者</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="贡献者" />
+  <a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Misaka13514/HRT-Tracker" alt="贡献者" />
   </a>
 </p>
 
-如发现问题或有改进建议，欢迎[提交 issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose)。
+如发现问题或有改进建议，欢迎[提交 issue](https://github.com/Misaka13514/HRT-Tracker/issues/new/choose)。
 
 祝愿每一位使用者一切顺利，身体健康。
 
 # 法律信息
 
-**Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
+**HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
 
 本项目遵守 MIT License，详见 [LICENSE](../LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。
