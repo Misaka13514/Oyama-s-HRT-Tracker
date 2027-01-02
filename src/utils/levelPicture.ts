@@ -92,7 +92,7 @@ const S = 3;
 const PAD = 24;
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
-const SPAN: Record<PictureRange, number> = { '7d': 7 * DAY, '30d': 30 * DAY, all: Infinity };
+const SPAN: Record<PictureRange, number> = { '7d': 7 * DAY, '30d': 30 * DAY, '90d': 90 * DAY, all: Infinity };
 
 /** A colour as any canvas reads it: a token may be oklch(), which an older
  *  canvas doesn't know, so it is painted once and read back. */
