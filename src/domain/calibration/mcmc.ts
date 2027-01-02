@@ -14,7 +14,7 @@ import {
     clearanceIdentifiable,
 } from './estimators';
 import { BAYES_DISCOUNTED_WEIGHT, labLogSd, memoByTime } from './bayes';
-import { e2RouteCurves, e2Routes, type RouteCurves } from './routeCurves';
+import { e2GroupCurves, e2Groups, parseE2GroupKey, type E2GroupKey, type GroupCurves } from './routeCurves';
 
 // --- Personal PK (MCMC) --------------------------------------------------------
 //
@@ -125,9 +125,9 @@ function hashData(xs: number[]): number {
 
 // --- Grid ----------------------------------------------------------------------
 
-/** Per-route E2 at the lab times on every (k, a) knot. */
+/** Per-(route, ester) E2 at the lab times on every (k, a) knot. */
 export interface PkGrid {
-    routes: Route[];
+    groups: E2GroupKey[];
     n: number;
     /** conc[(jk * MCMC_ABS_STEPS + ja) * R + r][i] */
     conc: Float64Array[];
@@ -139,15 +139,15 @@ export function buildPkGrid(
     birthYear: number | null,
     labTimes: number[],
 ): PkGrid {
-    const routes = e2Routes(events);
+    const groups = e2Groups(events);
     const conc: Float64Array[] = [];
     for (const lk of MCMC_LOG_K) {
         for (const la of MCMC_LOG_A) {
-            const rc = e2RouteCurves(events, bodyWeightKG, birthYear, labTimes, Math.exp(lk), Math.exp(la), routes);
+            const rc = e2GroupCurves(events, bodyWeightKG, birthYear, labTimes, Math.exp(lk), Math.exp(la), groups);
             for (const c of rc.conc) conc.push(c);
         }
     }
-    return { routes, n: labTimes.length, conc };
+    return { groups, n: labTimes.length, conc };
 }
 
 /** Bracketing knots and weight of `x` on a knot list. */
@@ -294,7 +294,7 @@ export interface McmcFit {
 }
 
 export function mcmcFit(data: Data, count: number): McmcFit {
-    const R = data.grid.routes.length;
+    const R = data.grid.groups.length;
     const hasRoutes = R > 1;
     const kFree = clearanceIdentifiable(data.labTimes, count);
     const aFree = labClusters(data.labTimes, count) >= MCMC_MIN_LABS_FOR_ABSORPTION;
@@ -471,7 +471,7 @@ export function mcmcCalibrate(
     const n = points.length;
     const labTimes = points.map(p => p.timeH);
     const grid = buildPkGrid(events, bodyWeightKG, birthYear, labTimes);
-    const R = grid.routes.length;
+    const R = grid.groups.length;
     const data: Data = {
         grid,
         logObs: points.map(p => Math.log(p.obs)),
@@ -517,7 +517,7 @@ export function mcmcCalibrate(
     });
 
     const pkParams = getActivePKParams();
-    const buildCurves = (schedule: DoseEvent[], times: number[], routes: Route[]) => {
+    const buildCurves = (schedule: DoseEvent[], times: number[], groups: E2GroupKey[]) => {
         const previous = getActivePKParams();
         try {
             setActivePKParams(pkParams);
@@ -529,19 +529,19 @@ export function mcmcCalibrate(
                 const until = seg + 1 < coefs.length ? labTimes[seg + 1] : Infinity;
                 while (boundary < times.length && times[boundary] < until) boundary++;
                 const samples = coefs.length === 1 ? times : times.slice(from, boundary + 1);
-                const curves = new Map<number, RouteCurves>();
+                const curves = new Map<number, GroupCurves>();
                 for (const c of coef.keys()) {
                     const [jk, ja] = knotCoords(c);
                     curves.set(
                         c,
-                        e2RouteCurves(
+                        e2GroupCurves(
                             schedule,
                             bodyWeightKG,
                             birthYear,
                             samples,
                             Math.exp(MCMC_LOG_K[jk]),
                             Math.exp(MCMC_LOG_A[ja]),
-                            routes,
+                            groups,
                         ),
                     );
                 }
@@ -552,7 +552,7 @@ export function mcmcCalibrate(
         }
     };
     const times = baselineSim.timeH;
-    const knotCurves = buildCurves(events, times, grid.routes);
+    const knotCurves = buildCurves(events, times, grid.groups);
 
     // Index and weight of t on the baseline time grid.
     const locate = (t: number): [number, number] | null => {
@@ -615,18 +615,18 @@ export function mcmcCalibrate(
         return Math.sqrt(logs.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, logs.length - 1));
     });
     const projectE2: ProjectCalibratedE2 = (simulation, schedule) => {
-        const routes = [...grid.routes, ...e2Routes(schedule).filter(route => !grid.routes.includes(route))];
+        const groups = [...grid.groups, ...e2Groups(schedule).filter(group => !grid.groups.includes(group))];
         const segments =
             simulation === baselineSim && schedule === events
                 ? knotCurves
-                : buildCurves(schedule, simulation.timeH, routes);
+                : buildCurves(schedule, simulation.timeH, groups);
         return projectOnGrid(simulation.timeH, historyMode === 'forward' ? labTimes : null, (seg, _t, i) => {
             if (seg < 0) return simulation.concPGmL_E2[i];
             let mean = 0;
             for (const [c, { projection }] of coefs[seg]) {
                 const { conc } = segments[seg].curves.get(c)!;
-                // Routes absent from the log use the fitted shared amplitude.
-                for (let r = 0; r < routes.length; r++)
+                // (Route, ester) groups absent from the log use the fitted shared amplitude.
+                for (let r = 0; r < groups.length; r++)
                     mean += projection[Math.min(r, R)] * conc[r][i - segments[seg].from];
             }
             return mean;
@@ -673,8 +673,24 @@ export function mcmcCalibrate(
     levels.sort((x, y) => x - y);
     const kMul = Math.exp(kSum / D);
     const absMul = Math.exp(aSum / D);
+    const groupScales: Record<string, number> = {};
     const routeScales: Partial<Record<Route, number>> = {};
-    if (L.hasRoutes) grid.routes.forEach((r, i) => (routeScales[r] = clampFactor(Math.exp(routeLog[i] / D))));
+    if (L.hasRoutes) {
+        const byRoute = new Map<Route, number[]>();
+        grid.groups.forEach((g, i) => {
+            const logVal = routeLog[i] / D;
+            groupScales[g] = clampFactor(Math.exp(logVal));
+            const parsed = parseE2GroupKey(g);
+            if (parsed) {
+                const arr = byRoute.get(parsed.route) ?? [];
+                arr.push(logVal);
+                byRoute.set(parsed.route, arr);
+            }
+        });
+        for (const [route, vals] of byRoute) {
+            routeScales[route] = clampFactor(Math.exp(vals.reduce((a, b) => a + b, 0) / vals.length));
+        }
+    }
 
     return {
         factorFn,
@@ -686,6 +702,7 @@ export function mcmcCalibrate(
         halfLifeDeltaPct: (1 / kMul - 1) * 100,
         absMul,
         routeScales: L.hasRoutes ? routeScales : undefined,
+        groupScales: L.hasRoutes ? groupScales : undefined,
         discounted: full.tWeights.filter(w => w < BAYES_DISCOUNTED_WEIGHT).length,
         rHat: full.rHat,
     };

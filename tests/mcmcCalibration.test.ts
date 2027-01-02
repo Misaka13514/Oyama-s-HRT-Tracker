@@ -10,7 +10,7 @@ import {
     runSimulation,
 } from '../src/domain';
 import { fitCalibration } from '../src/domain/calibration';
-import { e2RouteCurves } from '../src/domain/calibration/routeCurves';
+import { e2GroupCurves, e2GroupKey, e2RouteCurves } from '../src/domain/calibration/routeCurves';
 import { splitRHat } from '../src/domain/calibration/mcmc';
 import { BW, NOW_H, lab, regimen } from './helpers';
 
@@ -85,6 +85,38 @@ describe('Personal PK (MCMC) calibration', () => {
         expect(inj).toBeGreaterThan(1.1);
         expect(sl).toBeLessThan(0.8);
         expect(inj / sl).toBeGreaterThan(1.8);
+        expect(cal.fitErrPct!).toBeLessThan(12);
+        expect(cal.rHat!).toBeLessThan(1.1);
+    }, 60000);
+
+    it('tells esters apart within the same route (EV high, EEn low)', () => {
+        const ev = regimen(Route.injection, Ester.EV, 5, 168, 20, NOW_H - 24 * 120);
+        const een = regimen(Route.injection, Ester.EN, 10, 336, 9, NOW_H - 24 * 10);
+        const switched = [...ev, ...een];
+        const times = [
+            NOW_H - 24 * 200 + 150,
+            NOW_H - 24 * 160 + 160,
+            NOW_H - 24 * 130 + 155,
+            NOW_H - 24 * 80 + 100,
+            NOW_H - 24 * 50 + 200,
+            NOW_H - 24 * 20 + 280,
+        ];
+        const rc = e2GroupCurves(switched, BW, null, times, 1, 1);
+        const evKey = e2GroupKey(Route.injection, Ester.EV);
+        const eenKey = e2GroupKey(Route.injection, Ester.EN);
+        const truth: Record<string, number> = { [evKey]: 1.4, [eenKey]: 0.5 };
+        const labs = times.map((t, i) => {
+            let v = 0;
+            rc.groups.forEach((g, j) => (v += (truth[g] ?? 1) * rc.conc[j][i]));
+            return lab(t, v);
+        });
+        const cal = run(switched, labs);
+        expect(cal.groupScales).toBeDefined();
+        const evScale = cal.groupScales![evKey]!;
+        const eenScale = cal.groupScales![eenKey]!;
+        expect(evScale).toBeGreaterThan(1.1);
+        expect(eenScale).toBeLessThan(0.75);
+        expect(evScale / eenScale).toBeGreaterThan(1.9);
         expect(cal.fitErrPct!).toBeLessThan(12);
         expect(cal.rHat!).toBeLessThan(1.1);
     }, 60000);

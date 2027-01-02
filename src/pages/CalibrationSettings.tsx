@@ -17,6 +17,7 @@ import {
 } from '../components/icons';
 import { useTranslation } from '../contexts/LanguageContext';
 import { BayesDriftFamily, CalibrationMethod, CalibrationHistoryMode, CalibrationResult } from '../domain';
+import { displayEsterCode } from '../services/export';
 
 interface CalibrationSettingsProps {
     method: CalibrationMethod;
@@ -176,10 +177,26 @@ const CalibrationSettings: React.FC<CalibrationSettingsProps> = ({
               ...(calibration.absMul !== undefined
                   ? [{ label: t('cal.absorption'), value: signedPct((calibration.absMul - 1) * 100) }]
                   : []),
-              ...Object.entries(calibration.routeScales ?? {}).map(([route, v]) => ({
-                  label: t(`cal.route.${route}`),
-                  value: `×${(v as number).toFixed(2)}`,
-              })),
+              ...(calibration.groupScales
+                  ? (() => {
+                        const entries = Object.entries(calibration.groupScales).map(([key, v]) => {
+                            const sep = key.indexOf(':');
+                            return { route: key.slice(0, sep), ester: key.slice(sep + 1), v };
+                        });
+                        const countByRoute = new Map<string, number>();
+                        for (const e of entries) countByRoute.set(e.route, (countByRoute.get(e.route) ?? 0) + 1);
+                        return entries.map(({ route, ester, v }) => ({
+                            label:
+                                (countByRoute.get(route) ?? 0) > 1
+                                    ? `${t(`cal.route.${route}`)} (${displayEsterCode(ester)})`
+                                    : t(`cal.route.${route}`),
+                            value: `×${v.toFixed(2)}`,
+                        }));
+                    })()
+                  : Object.entries(calibration.routeScales ?? {}).map(([route, v]) => ({
+                        label: t(`cal.route.${route}`),
+                        value: `×${(v as number).toFixed(2)}`,
+                    }))),
               ...(drift
                   ? [
                         {
