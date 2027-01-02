@@ -34,7 +34,7 @@ import type { TargetBand } from '../utils/targetRange';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
-type RangeKey = '7d' | '30d' | 'all';
+type RangeKey = '7d' | '30d' | '90d' | 'all';
 
 // Pick a "nice" rounding step (1/2/5 × 10^n) near the requested magnitude.
 const niceStep = (raw: number): number => {
@@ -499,7 +499,7 @@ const ResultChart = ({
     // Base window (before drag) — centered on "now" for 7d/30d, full span for "all".
     const baseWindow = useMemo<[number, number]>(() => {
         if (range === 'all' || data.length === 0) return [fullMin, fullMax];
-        const span = range === '7d' ? 7 * DAY : 30 * DAY;
+        const span = range === '7d' ? 7 * DAY : range === '30d' ? 30 * DAY : 90 * DAY;
         const center = Math.min(Math.max(now, fullMin), fullMax);
         let lo = center - span / 2;
         let hi = center + span / 2;
@@ -1006,6 +1006,7 @@ const ResultChart = ({
     const rangeOpts: { key: RangeKey; label: string }[] = [
         { key: '7d', label: t('chart.range_7d') },
         { key: '30d', label: t('chart.range_30d') },
+        { key: '90d', label: t('chart.range_90d') },
         { key: 'all', label: t('chart.range_all') },
     ];
 

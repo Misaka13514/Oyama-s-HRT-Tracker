@@ -9,7 +9,7 @@
 
 import type { LevelPicture } from './levelPicture';
 
-export type PictureRange = '7d' | '30d' | 'all';
+export type PictureRange = '7d' | '30d' | '90d' | 'all';
 
 export interface PictureSeries {
     /** The hormone, as the chart names it. */

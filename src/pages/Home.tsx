@@ -412,6 +412,7 @@ const Home: React.FC<HomeProps> = ({
             titles: {
                 '7d': t('picture.title_7d'),
                 '30d': t('picture.title_30d'),
+                '90d': t('picture.title_90d'),
                 all: t('picture.title_all'),
             },
             target: t('chart.target'),

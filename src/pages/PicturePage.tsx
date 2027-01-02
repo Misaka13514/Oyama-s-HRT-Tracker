@@ -79,6 +79,7 @@ const PicturePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const ranges: { id: PictureRange; label: string }[] = [
         { id: '7d', label: t('chart.range_7d') },
         { id: '30d', label: t('chart.range_30d') },
+        { id: '90d', label: t('chart.range_90d') },
         { id: 'all', label: t('chart.range_all') },
     ];
 
