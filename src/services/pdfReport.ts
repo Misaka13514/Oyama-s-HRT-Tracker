@@ -256,13 +256,13 @@ export const buildPDFDocument = ({ events, labResults, plan = [] }: ReportData, 
     const pages = doc.getNumberOfPages();
     for (let page = 1; page <= pages; page++) {
         doc.setPage(page);
-        write('Oyama', MARGIN, height - FOOT, TYPE.caption, ink('accent'));
-        const name = doc.getTextWidth('Oyama ');
+        write('HRT', MARGIN, height - FOOT, TYPE.caption, ink('accent'));
+        const name = doc.getTextWidth('HRT ');
         write('Tracker', MARGIN + name, height - FOOT, TYPE.caption, ink('text-muted'));
         write(`Page ${page} of ${pages}`, width - MARGIN, height - FOOT, TYPE.caption, ink('text-muted'), 'right');
     }
 
-    doc.setProperties({ title: en('export.pdf.title'), creator: 'Oyama Tracker' });
+    doc.setProperties({ title: en('export.pdf.title'), creator: 'HRT Tracker' });
     return doc;
 };
 
