@@ -497,7 +497,7 @@ const Settings: React.FC<SettingsProps> = ({
                     label={t('drawer.github')}
                     onClick={() =>
                         showDialog('confirm', t('drawer.github_confirm'), () =>
-                            window.open('https://github.com/xunxunProjects/Oyama-s-HRT-Tracker', '_blank'),
+                            window.open('https://github.com/Misaka13514/HRT-Tracker', '_blank'),
                         )
                     }
                 />

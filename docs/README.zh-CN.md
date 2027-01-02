@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./images/hero-dark.png" />
-    <img src="./images/hero-light.png" alt="手机上的 Oyama's HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
+    <img src="./images/hero-light.png" alt="手机上的 HRT Tracker：当前估算的雌二醇浓度、今天的剂量和浓度曲线，旁边是一个月的雌二醇曲线" />
   </picture>
 </p>
 
@@ -16,23 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="https://hrt.mahiro.uk"><b>下载您的数据</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS 与 Windows 桌面版</b></a>
+  <a href="https://hrt.apeiria.net"><b>在浏览器中打开</b></a>
 </p>
 
-> [!IMPORTANT]
-> 托管网站 [hrt.mahiro.uk](https://hrt.mahiro.uk) 已停止服务，仅提供数据下载。
-
-# 快速开始
-
-- **用 Docker 部署：** 在仓库根目录运行 `./install.sh --check`（只读依赖预检），然后运行 `./install.sh`。详见 [docs/DEPLOYMENT.zh-CN.md](./DEPLOYMENT.zh-CN.md) 或 [English](./DEPLOYMENT.md)。
-- **公网或匿名网络对外部署：** 中英文详细指南涵盖[明网 HTTPS 服务](./DEPLOYMENT-CLEARNET.zh-CN.md)（[English](./DEPLOYMENT-CLEARNET.md)）、[VPS 部署](./DEPLOYMENT-VPS.zh-CN.md)（[English](./DEPLOYMENT-VPS.md)）、[Tor 洋葱服务](./DEPLOYMENT-TOR.zh-CN.md)（[English](./DEPLOYMENT-TOR.md)）和 [I2P](./DEPLOYMENT-I2P.zh-CN.md)（[English](./DEPLOYMENT-I2P.md)）。
-- **macOS 个人打包 DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh`（会先检查 Xcode CLT、Node、Rust 与 Rust 目标）。macOS、Windows MSI/EXE、Linux AppImage/deb/rpm 与 Android APK 的依赖与命令见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md) 或 [English](./PACKAGING.md)。
+> [!NOTE]
+> 本仓库是基于 `SmirnovaOyama/Oyama-s-HRT-Tracker` 的自托管分支，运行于 Cloudflare Workers，不维护 Docker 与桌面客户端构建。
 
 # 目录
 
-- [快速开始](#快速开始)
 - [介绍](#介绍)
 - [功能](#功能)
   - [有什么不同](#有什么不同)
@@ -42,9 +33,7 @@
   - [药量库存](#药量库存)
   - [备份与分享](#备份与分享)
   - [模型来源](#模型来源)
-- [命令行工具](#命令行工具)
 - [自行部署](#自行部署)
-- [打包桌面客户端](#打包桌面客户端)
 - [参与贡献](#参与贡献)
 - [给 AI 开发者](#给-ai-开发者)
 - [维护者](#维护者)
@@ -52,9 +41,9 @@
 
 # 介绍
 
-**Oyama's HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
+**HRT Tracker**（HRT 记录工具）是一个注重隐私的工具，用于记录激素替代疗法用药，并模拟这些剂量带来的激素水平。它提供女性化模式（雌二醇，以及醋酸环丙孕酮）和男性化模式（睾酮），也可以记录其他辅助用药。
 
-**可以在浏览器中使用，也可以安装为应用、在 macOS 与 Windows 上运行，或部署到您自己的服务器。**
+**可以在浏览器中使用，也可以安装为应用，或部署在 Cloudflare Workers 上。**
 
 <p align="center">
   <picture>
@@ -118,131 +107,9 @@
 
 此后本项目对模型做了调整和扩展：为男性化模式加入了睾酮（注射用酯、凝胶与贴片），为醋酸环丙孕酮加入了单独的曲线，并新增了十一酸雌二醇注射；调整了凝胶与舌下给药的处理；还可以用您的检查结果校准雌二醇曲线。详情见 [Algorithm Explanation.md](./Algorithm%20Explanation.md)。
 
-# 命令行工具
-
-离线工具位于独立仓库 **[Oyama-s-HRT-Tracker-Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)**。其中的 [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) 是面向同一份数据的预发布命令行客户端：
-
-- 用 `status` 查看当前估算值、未来各时间点的预测浓度与最近的检查结果；
-- 用 `add dose` 交互式记录一次用药；
-- 用 `proxy socks5://…` 通过 Tor 或 I2P 连接，域名由代理解析；
-- 保管库、会话和具名连接均加密存储。
-
-命令行工具仍在实验阶段，网站不依赖它，也不会接触 OpenPGP 密钥或口令。构建方式与发布下载见 [Tools 仓库](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)。
-
 # 自行部署
 
-本节记录 Docker 与 [Cloudflare](#cloudflare) 两种部署方式。简明部署指南见 [docs/DEPLOYMENT.zh-CN.md](./DEPLOYMENT.zh-CN.md)（[English](./DEPLOYMENT.md)），完整运维说明见 [wiki](../wiki/Deployment.md)。
-
-## Docker
-
-Docker 镜像会在本地运行完整应用，包括 Worker API、D1 数据库和兼容 R2 的头像存储。
-数据直接保存在项目目录的 `./data` 中，容器重启不会丢失。镜像会在您的机器上从源码构建，
-需要先安装 Git 和带 Compose 的 Docker。
-
-最快的路径是使用仓库根目录的一键安装脚本；它会先检查环境，且不会安装 Docker 本身。
-
-```bash
-git clone https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
-./install.sh --check     # 只读预检（等同于 Dependency-Detection.sh --docker）
-./install.sh             # 先检查环境，再询问：本机回环、公网域名或局域网
-```
-
-`./install.sh` 会转发到 `scripts/docker-install.sh`。在写入 `.env`、准备 `./data` 或启动容器之前，它会运行 `scripts/Dependency-Detection.sh --docker`，检查应用版本与发布标签、Docker、Compose、守护进程、`.env`、`./data` 与端口；Docker 路径不需要在宿主机上安装 Node.js。应用版本低于 1.5.2 时检查失败，不是发布标签的检出会收到警告。随后 `./install.sh` 会创建包含随机生成 `JWT_SECRET` 的 `.env`（权限 600）、为 uid 1000 准备 `./data`、启动 Compose 并等待 `/api/transparency`。它从不打印密钥。对于公网域名，它会将应用保留在回环地址，并打印 Caddy、nginx、Cloudflare 或 Tailscale 配置供您完成设置；它不会修改您的反向代理。使用 `--dry-run` 查看计划，`--yes --mode loopback` 可无人值守完成回环安装，或使用 `--mode lan --port 18787` 在可信局域网中不使用 TLS 运行。
-
-如果更喜欢手动操作：
-
-```bash
-cp docker/env.example .env
-# 将 .env 中的 JWT_SECRET 替换为下列命令的输出：
-openssl rand -base64 48
-mkdir -p ./data
-sudo chown 1000:1000 ./data
-docker compose up -d --build
-```
-
-然后访问 <http://localhost:8787>。端口只发布在 `127.0.0.1` 上，默认局域网内无法
-访问。除非前端已有反向代理，或您确实需要，否则请保持这样，或在 `.env` 中刻意设置
-`HRT_BIND_HOST=0.0.0.0`（或使用 `./install.sh --mode lan`）。局域网
-模式没有 TLS，绝不要直接暴露到公网。
-
-第一次构建需要几分钟。以后更新时，拉取新代码并重新构建即可，`./data` 中的数据会保留：
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-### 用药提醒
-
-在 `.env` 中设置 `REMINDERS_ENABLED=1` 后，用药方案页面会提供提醒功能。容器会在 `./data` 中生成自己的推送
-密钥，并联系每个已开启提醒的浏览器所用的推送服务（Google、Mozilla、Apple 或 Microsoft）。除 `localhost`
-外，浏览器要求使用 https。存储内容见[隐私说明](./PRIVACY.zh-CN.md#用药提醒)。
-
-### 关于 http 与 https
-
-在其他设备上通过普通 http 访问（例如 `http://192.168.1.5:8787`）时，请在 `.env`
-中设置 `HRT_BIND_HOST=0.0.0.0`，或运行 `./install.sh --mode lan --port 18787`，
-或在前端配置反向代理。通过普通 http 访问时，备份、导出和分享链接依然是端到端加密的。
-不过浏览器只在 https（或 `localhost`）下开放少数功能：安装为应用、离线打开应用外壳与
-已经访问过的页面、通行密钥登录。需要这些功能时，可以在容器前面加一个 https 反向代理，例如
-[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)
-（`caddy reverse-proxy --from 您的域名 --to localhost:8787`）或
-[Tailscale Serve](https://tailscale.com/kb/1312/serve)。
-
-### 数据库结构
-
-数据库结构只由 `migrations/` 目录定义。容器每次启动都会自动应用迁移；旧版镜像创建的
-数据卷会先经过 `docker/reconcile.mjs` 对账，升级无需手动操作。
-
-在 Cloudflare 上部署时，第一次部署包含 `0000` 迁移的版本之前，请先执行一次以下两个步骤：
-
-```bash
-npm run wrangler:migrate:reconcile
-npm run wrangler:migrate:remote
-```
-
-Web 与 Docker 版本默认使用同源的 `/api` 请求。桌面版和其他使用自定义协议的版本，需要在构建时把
-`VITE_API_ORIGIN` 设为对应的 Worker 或 API 地址；发布流程会自动填入官方托管的地址。
-
-停止应用但保留数据：
-
-```bash
-docker compose down
-```
-
-不使用 Compose 时，可以直接用 Docker 构建并运行：
-
-```bash
-docker build -t hrt-tracker:local .
-docker run -d --name hrt-tracker \
-  -p 127.0.0.1:8787:8787 \
-  --env-file .env \
-  -v "$(pwd)/data:/data" \
-  hrt-tracker:local
-```
-
-上面的映射只绑定本机回环地址。仅在确实需要向局域网开放时使用 `-p 8787:8787`，
-并且切勿将端口直接暴露到公网：请在前端配置负责 TLS 的反向代理（或
-Tor/I2P 守护进程）。
-
-`ADMIN_USERNAME` 与 `ADMIN_PASSWORD` 是可选项；如需管理员账号，请同时设置。
-容器使用 Wrangler 的本地 workerd 运行时以及本地持久化 D1/R2 资源，不会连接
-Cloudflare 生产数据库或存储桶。
-
-`TRUSTED_IP_SOURCE` 也是可选项。默认是 `none`，因为客户端可以自己设置
-`CF-Connecting-IP` 或 `X-Forwarded-For`。仅当 Cloudflare 确实位于前端、并且
-其边缘会覆盖 `CF-Connecting-IP` 时才设为 `cf`；仅当前端恰有一层可信反向代理、
-并且它会追加客户端地址时才设为 `x-forwarded-for`。设为 `none` 时，每个接口共用
-一个限额，而不是按地址分别限额。`scripts/docker-install.sh` 会按模式设置对应的值；如果
-手动配置代理，应让代理覆盖相应的请求头，而不是原样传递客户端提供的值。
-
-`PUBLIC_APP_ORIGIN`（例如 `https://hrt.example.com`）也是可选项。分享链接会用这个
-地址；代理未传递浏览器的 `Host` 请求头时，通行密钥登录也接受该地址。
-
-`.github/workflows/docker-publish.yml` 会在 PR 中验证构建，并在 `main`、版本标签或
-手动运行时向 GitHub Container Registry 发布 `linux/amd64` 与 `linux/arm64` 镜像。
-该镜像包目前是私有的，没有权限时无法拉取，请按上面的步骤从源码构建。
+本仓库部署于 [Cloudflare](#cloudflare) Workers，不维护 Docker 与桌面客户端构建。
 
 ## Cloudflare
 
@@ -331,16 +198,6 @@ Cloudflare 生产数据库或存储桶。
 
 2. **遵守许可协议**：确保您遵循原始算法代码所适用的全部许可条款。
 
-# 打包桌面客户端
-
-桌面客户端是基于同一份网页构建的 [Tauri 2](https://tauri.app/) 外壳。各目标平台的完整依赖、命令、签名说明与故障排查见 [docs/PACKAGING.zh-CN.md](./PACKAGING.zh-CN.md)（[English](./PACKAGING.md)）。
-
-- **macOS DMG：** 在 Mac 上运行 `./package-macos.sh --check`，然后运行 `./package-macos.sh --api-origin https://your.server`。脚本会在安装依赖或构建之前检查 macOS、Xcode Command Line Tools、Node.js 22.23.4+、Rust 与所需 Rust 目标。输出：`src-tauri/target/<target>/release/bundle/dmg/*.dmg`。加 `--universal` 可生成 Apple 芯片 + Intel 通用 DMG；不传 `--api-origin` 则为本地优先构建。
-- **Windows MSI / NSIS `.exe`：** 在 Windows 上用 Visual Studio Build Tools（使用 C++ 的桌面开发，MSVC + Windows SDK）、WebView2 Runtime、Rust MSVC 与 Node.js 22 构建。`npm run tauri:build` 会在 `src-tauri/target/release/bundle/msi/` 生成 MSI；加 `-- --bundles nsis` 生成 `src-tauri/target/release/bundle/nsis/*.exe`。
-- **Linux AppImage / deb / rpm：** 按打包指南安装 WebKitGTK 4.1 与对应发行版的构建工具（含 Debian/Ubuntu、Fedora、Arch 命令），然后运行 `npm run tauri:build -- --bundles appimage`（或 `appimage,deb,rpm`）。输出位于 `src-tauri/target/release/bundle/`。
-- **Android APK：** 仓库尚未配置（没有 `src-tauri/gen/android`）。打包指南列出 JDK 17、Android SDK/NDK 与 Rust 目标步骤，以及 PWA 与 Trusted Web Activity 替代方案。
-- **发布 CI：** `.github/workflows/release.yml` 在版本标签上构建 macOS 通用 DMG 与 Windows MSI。它要求仓库变量 `VITE_API_ORIGIN`，配置可选 `APPLE_*` Secrets 后会为 macOS 签名并公证；没有 Linux 或 Android 发布任务。
-
 # 参与贡献
 
 欢迎参与贡献，不具备编程经验同样可以提供帮助。本地运行、代码结构、新增翻译与发布新版本的方法见 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)，请遵守[行为准则](../.github/CODE_OF_CONDUCT.md)。报告安全问题请参阅 [SECURITY.md](../.github/SECURITY.md)。
@@ -366,20 +223,20 @@ Cloudflare 生产数据库或存储桶。
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">贡献者</a></b>
+  <b><a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">贡献者</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="贡献者" />
+  <a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Misaka13514/HRT-Tracker" alt="贡献者" />
   </a>
 </p>
 
-如发现问题或有改进建议，欢迎[提交 issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose)。
+如发现问题或有改进建议，欢迎[提交 issue](https://github.com/Misaka13514/HRT-Tracker/issues/new/choose)。
 
 祝愿每一位使用者一切顺利，身体健康。
 
 # 法律信息
 
-**Oyama's HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
+**HRT Tracker 仅供参考，不构成医疗建议。估算值来自模型，可能与您真实的激素水平相差很大。使用风险由您自行承担，任何治疗调整请先咨询医生。**
 
 本项目遵守 MIT License，详见 [LICENSE](../LICENSE)。数据的处理方式见[隐私说明](./PRIVACY.zh-CN.md)。

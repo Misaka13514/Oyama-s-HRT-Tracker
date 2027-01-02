@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.png" />
-    <img src="./docs/images/hero-light.png" alt="Oyama's HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
+    <img src="./docs/images/hero-light.png" alt="HRT Tracker on a phone: the current estimated estradiol level, today's dose and the hormone level timeline, next to a month of estradiol levels" />
   </picture>
 </p>
 
@@ -16,23 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="https://hrt.mahiro.uk"><b>Download your data</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/releases/latest"><b>macOS and Windows</b></a>
+  <a href="https://hrt.apeiria.net"><b>Open in your browser</b></a>
 </p>
 
-> [!IMPORTANT]
-> The hosted site, [hrt.mahiro.uk](https://hrt.mahiro.uk), is no longer available and only offers a download of your data.
-
-# Quick start
-
-- **Deploy with Docker:** run `./install.sh --check` (read-only dependency preflight), then `./install.sh` from the repository root. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) or [简体中文](./docs/DEPLOYMENT.zh-CN.md).
-- **Expose the service publicly or anonymously:** detailed English/Chinese guides cover [clearnet HTTPS](./docs/DEPLOYMENT-CLEARNET.md) ([中文](./docs/DEPLOYMENT-CLEARNET.zh-CN.md)), [VPS deployment](./docs/DEPLOYMENT-VPS.md) ([中文](./docs/DEPLOYMENT-VPS.zh-CN.md)), [Tor onion services](./docs/DEPLOYMENT-TOR.md) ([中文](./docs/DEPLOYMENT-TOR.zh-CN.md)), and [I2P](./docs/DEPLOYMENT-I2P.md) ([中文](./docs/DEPLOYMENT-I2P.zh-CN.md)).
-- **Build a macOS DMG for personal use:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh` (checks Xcode CLT, Node, Rust and Rust targets first). See [docs/PACKAGING.md](./docs/PACKAGING.md) or [简体中文](./docs/PACKAGING.zh-CN.md) for macOS, Windows MSI/EXE, Linux AppImage/deb/rpm, and Android APK dependencies and commands.
+> [!NOTE]
+> This repository is a self-hosted fork of `SmirnovaOyama/Oyama-s-HRT-Tracker` running on Cloudflare Workers. Docker and desktop builds are not maintained here.
 
 # Table of Contents
 
-- [Quick start](#quick-start)
 - [Introduction](#introduction)
 - [Features](#features)
   - [Why it is different](#why-it-is-different)
@@ -42,9 +33,7 @@
   - [Supplies](#supplies)
   - [Backup and sharing](#backup-and-sharing)
   - [Where the model comes from](#where-the-model-comes-from)
-- [Command-line tools](#command-line-tools)
 - [Self-hosting](#self-hosting)
-- [Packaging desktop apps](#packaging-desktop-apps)
 - [Contributing](#contributing)
 - [For AI contributors](#for-ai-contributors)
 - [Maintainers](#maintainers)
@@ -52,9 +41,9 @@
 
 # Introduction
 
-**Oyama's HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
+**HRT Tracker** is a privacy-focused tool for logging hormone replacement therapy and simulating the hormone levels your doses produce. It has a feminizing mode (estradiol, plus cyproterone acetate and other adjuncts) and a masculinizing mode (testosterone, plus blockers and aromatase inhibitors), and it can log user-named custom medications too.
 
-**Runs in the browser, as an installable app, on macOS and Windows, or on your own server.**
+**Runs in the browser, as an installable app, or on Cloudflare Workers.**
 
 <p align="center">
   <picture>
@@ -119,160 +108,9 @@ The estradiol pharmacokinetic model is based on `PKcore.swift` and `PKparameter.
 
 This project has since adjusted and extended the model: it adds testosterone (injection esters, gel and patch) for the masculinizing mode, cyproterone acetate on its own curve, and estradiol undecylate injections; it revises the gel and sublingual handling; and it can calibrate the estradiol curve against your lab results. See [Algorithm Explanation.md](./docs/Algorithm%20Explanation.md) for the details.
 
-# Command-line tools
-
-The offline tools live in the separate **[Oyama-s-HRT-Tracker-Tools](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools)** repository. [`hrt-tool`](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools/blob/main/tools/hrt-tool/README.md) is a pre-release command-line client for the same data:
-
-- `status` shows the current estimate, the projected curve and recent blood tests;
-- `add dose` records a dose interactively;
-- `proxy socks5://…` connects through Tor or I2P, with DNS resolved by the proxy;
-- the vault, sessions and named connections are encrypted at rest.
-
-The CLI is experimental; the website does not depend on it and never handles OpenPGP keys or passphrases. Build and release downloads are in the [Tools repository](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker-Tools).
-
 # Self-hosting
 
-This section documents the Docker and [Cloudflare](#cloudflare) setups. The short guide is [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) ([简体中文](./docs/DEPLOYMENT.zh-CN.md)); full operator notes are in the [wiki](wiki/Deployment.md).
-
-## Docker
-
-The Docker image runs the complete app locally, including the Worker API, D1
-database, and R2-compatible avatar storage. Data is kept in the project's `./data`
-directory and survives container restarts. The image is built from source on
-your machine, so you need Git and Docker with Compose.
-
-The fastest path is the one-command installer in the repository root. It checks
-the environment first and does not install Docker itself.
-
-```bash
-git clone https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker.git
-cd Oyama-s-HRT-Tracker
-./install.sh --check     # read-only preflight (same as Dependency-Detection.sh --docker)
-./install.sh             # checks, then asks: loopback, public domain, or LAN
-```
-
-`./install.sh` forwards to `scripts/docker-install.sh`. Before it writes `.env`,
-prepares `./data`, or starts a container, it runs `scripts/Dependency-Detection.sh --docker`,
-which checks the app version and release tag, Docker, Compose, the daemon, `.env`,
-`./data`, and the port; the Docker path does not need Node.js on the host. An app
-version older than 1.5.2 fails the check, and a checkout that is not a release
-tag gets a warning. `./install.sh` then creates `.env` with a generated
-`JWT_SECRET` (mode 600), prepares `./data` for uid 1000, starts the Compose
-stack, and waits for `/api/transparency`. It never prints the secret. For a
-public domain it keeps the app on loopback and prints a Caddy, nginx, Cloudflare,
-or Tailscale configuration to finish; it does not edit your proxy. Use
-`--dry-run` to see the plan, `--yes --mode loopback` for an unattended loopback
-install, or `--mode lan --port 18787` for a trusted LAN without TLS.
-
-If you prefer the manual path:
-
-```bash
-cp docker/env.example .env
-# Replace JWT_SECRET in .env with the output of:
-openssl rand -base64 48
-mkdir -p ./data
-sudo chown 1000:1000 ./data
-docker compose up -d --build
-```
-
-Then open <http://localhost:8787>. The port is published on `127.0.0.1` only,
-so the app is not reachable from the LAN by default. Keep it that way unless a
-reverse proxy sits in front, or deliberately set `HRT_BIND_HOST=0.0.0.0` in
-`.env` (or use `./install.sh --mode lan`). LAN mode has no TLS; never
-expose it directly to the internet.
-
-The first build takes a few minutes. To update later, pull the new code and
-rebuild; your data in `./data` is kept:
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-### Dose reminders
-
-Set `REMINDERS_ENABLED=1` in `.env` to offer reminders on the Plan page. The
-container makes its own push keys in `./data` and then contacts the push service
-of each browser that switches reminders on (Google, Mozilla, Apple or
-Microsoft). Browsers need https for this, except on `localhost`. What is stored
-is described under [Privacy](docs/PRIVACY.md#dose-reminders).
-
-### Plain http and https
-
-To open the app over plain http from another device (for example
-`http://192.168.1.5:8787`), set `HRT_BIND_HOST=0.0.0.0` in `.env` or run
-`./install.sh --mode lan --port 18787`, or put the container behind a
-reverse proxy first. Backups, exports and share links stay end-to-end encrypted
-over plain http too. Browsers do hold back a few features until the page is
-served over https (or opened as `localhost`): installing it as an app, offline
-access to the app shell and pages you have already opened, and passkey sign-in.
-To get those, put the container behind any https
-reverse proxy, such as [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)
-(`caddy reverse-proxy --from your.domain --to localhost:8787`) or
-[Tailscale Serve](https://tailscale.com/kb/1312/serve).
-
-[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)
-
-### Database schema
-
-The schema is defined only by the files in `migrations/`. The container applies
-them on every start, and a volume created by an older image is reconciled first
-(`docker/reconcile.mjs`), so upgrading needs nothing from you.
-
-For a Cloudflare deployment, run the same two steps once before deploying a
-build that includes migration `0000`:
-
-```bash
-npm run wrangler:migrate:reconcile
-npm run wrangler:migrate:remote
-```
-
-Web and Docker builds use same-origin `/api` requests by default. Desktop and
-other custom-protocol builds should set `VITE_API_ORIGIN` to their Worker/API
-origin at build time; the release workflow supplies the hosted origin.
-
-To stop the app without deleting its data:
-
-```bash
-docker compose down
-```
-
-Without Compose, build and run the image with plain Docker:
-
-```bash
-docker build -t hrt-tracker:local .
-docker run -d --name hrt-tracker \
-  -p 127.0.0.1:8787:8787 \
-  --env-file .env \
-  -v "$(pwd)/data:/data" \
-  hrt-tracker:local
-```
-
-The mapping above is loopback-only. Use `-p 8787:8787` only if you intend to
-expose the container to the LAN, and never expose it directly to the internet:
-put a TLS-terminating reverse proxy (or a Tor/I2P daemon) in front instead.
-
-`ADMIN_USERNAME` and `ADMIN_PASSWORD` are optional. When used, set both. The
-container uses Wrangler's local workerd runtime and local persistent D1/R2
-resources; it does not connect to the Cloudflare production database or bucket.
-
-`TRUSTED_IP_SOURCE` is optional too. The default is `none`, because a client
-can set either forwarding header itself. Set `cf` only when Cloudflare is
-actually in front and its edge overwrites `CF-Connecting-IP`; set
-`x-forwarded-for` only when exactly one trusted reverse proxy in front appends
-the client address. With `none`, each endpoint gets one shared limit instead
-of one per address. `scripts/docker-install.sh` sets these values for its modes; if
-you configure a proxy by hand, make it overwrite the matching header rather
-than passing the client's value through.
-
-`PUBLIC_APP_ORIGIN` (for example `https://hrt.example.com`) is optional. Share
-links use it, and passkey sign-in accepts it when the proxy does not pass the
-browser's `Host` header through.
-
-The workflow in `.github/workflows/docker-publish.yml` validates pull requests
-and publishes `linux/amd64` and `linux/arm64` images to GitHub Container Registry
-for `main`, version tags, and manual runs. That package is private for now, so
-pulling it without access fails; build from source as shown above.
+This repository is deployed on [Cloudflare](#cloudflare) Workers. Docker and desktop builds are not maintained here.
 
 ## Cloudflare
 
@@ -370,16 +208,6 @@ If you deploy this app publicly, please:
 
 2. **Respect the license**: Ensure you follow any licensing terms associated with the original algorithm code.
 
-# Packaging desktop apps
-
-Desktop builds are [Tauri 2](https://tauri.app/) shells around the same web build. Full dependency lists, commands, signing notes, and troubleshooting for every target are in [docs/PACKAGING.md](./docs/PACKAGING.md) ([简体中文](./docs/PACKAGING.zh-CN.md)).
-
-- **macOS DMG:** on a Mac, run `./package-macos.sh --check`, then `./package-macos.sh --api-origin https://your.server`. The script checks macOS, Xcode Command Line Tools, Node.js 22.23.4+, Rust, and the required Rust target(s) before installing or building. Output: `src-tauri/target/<target>/release/bundle/dmg/*.dmg`. Use `--universal` for an Apple silicon + Intel DMG, or omit `--api-origin` for a local-first build.
-- **Windows MSI / NSIS `.exe`:** build on Windows with Visual Studio Build Tools (Desktop development with C++, MSVC + Windows SDK), WebView2 Runtime, Rust MSVC, and Node.js 22. `npm run tauri:build` produces an MSI under `src-tauri/target/release/bundle/msi/`; add `-- --bundles nsis` for `src-tauri/target/release/bundle/nsis/*.exe`.
-- **Linux AppImage / deb / rpm:** install WebKitGTK 4.1 and your distro's build tools (see the packaging guide for Debian/Ubuntu, Fedora, and Arch commands), then run `npm run tauri:build -- --bundles appimage` (or `appimage,deb,rpm`). Outputs are under `src-tauri/target/release/bundle/`.
-- **Android APK:** not configured in this repository yet (no `src-tauri/gen/android`). The packaging guide lists the JDK 17, Android SDK/NDK, and Rust target steps, plus PWA and Trusted Web Activity alternatives.
-- **Release CI:** `.github/workflows/release.yml` builds the macOS universal DMG and Windows MSI for version tags. It requires the `VITE_API_ORIGIN` repository variable and signs/notarizes macOS when the optional `APPLE_*` secrets are present; there are no Linux or Android release jobs.
-
 # Contributing
 
 Contributions are welcome, and you do not need to be a programmer to help. See [CONTRIBUTING.md](./.github/CONTRIBUTING.md) for running the app locally, a map of the code, adding a translation and making a release, and please follow the [Code of Conduct](./.github/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./.github/SECURITY.md).
@@ -405,20 +233,20 @@ The guide is in English so different agents and tools can share one canonical re
   <a href="https://github.com/LaoZhong-Mihari">@LaoZhong-Mihari</a>
   <br />
   <br />
-  <b><a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">Contributors</a></b>
+  <b><a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">Contributors</a></b>
   <br />
   <br />
-  <a href="https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=xunxunProjects/Oyama-s-HRT-Tracker" alt="Contributors" />
+  <a href="https://github.com/Misaka13514/HRT-Tracker/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=Misaka13514/HRT-Tracker" alt="Contributors" />
   </a>
 </p>
 
-To report a bug or suggest an improvement, [open an issue](https://github.com/xunxunProjects/Oyama-s-HRT-Tracker/issues/new/choose).
+To report a bug or suggest an improvement, [open an issue](https://github.com/Misaka13514/HRT-Tracker/issues/new/choose).
 
 Wishing steady progress and good health to everyone who uses this tool.
 
 # Legal
 
-**Oyama's HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
+**HRT Tracker is for information only and is not medical advice. Its estimates come from a model and can differ substantially from your real levels. Use it at your own risk, and consult a clinician about any change to your treatment.**
 
 This project is released under the MIT License; see [LICENSE](./LICENSE). How your data is handled is described in the [privacy notice](./docs/PRIVACY.md).

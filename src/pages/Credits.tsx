@@ -15,7 +15,7 @@ import { inertWhen } from '../utils/inert';
 // credits pages usually are, so names and project titles read the same for
 // everyone.
 
-const REPO = 'https://github.com/xunxunProjects/Oyama-s-HRT-Tracker';
+const REPO = 'https://github.com/Misaka13514/HRT-Tracker';
 
 interface Entry {
     name: string;
@@ -390,9 +390,9 @@ const Credits: React.FC<CreditsProps> = ({ onBack }) => {
 
                 <h2 className={heading}>Join us</h2>
                 <p className="text-sm text-[var(--text-muted)]">
-                    Oyama's HRT Tracker is maintained by everyone on this planet, and we welcome new developers and
-                    maintainers. You do not need to be a programmer to help: bug reports, translations, design,
-                    documentation, and testing all count.
+                    HRT Tracker is maintained by everyone on this planet, and we welcome new developers and maintainers.
+                    You do not need to be a programmer to help: bug reports, translations, design, documentation, and
+                    testing all count.
                 </p>
                 <p className="mt-2 text-sm text-[var(--text-muted)]">
                     The developer wall is for people who have made a long-term commitment to the project. Maintainers,
