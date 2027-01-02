@@ -268,23 +268,7 @@ function getValidatedJWTSecret(env: Env): string {
 // here). `wrangler d1 migrations apply` is now the one thing that touches DDL;
 // the Docker entrypoint runs it on start.
 
-// --- Sessions ---
-// Revoke sessions left idle beyond this window (seconds). Shorter than the
-// 7-day JWT lifetime so inactivity caps how long a stolen token survives.
-const SESSION_IDLE_TIMEOUT_SECONDS = 3 * 24 * 60 * 60; // 3 days
-/** Lifetime of the JWTs minted below (`setExpirationTime('7d')`), in seconds. */
-const SESSION_JWT_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
-
-/**
- * SQL for "this session can still be presented": its token has not expired
- * and it has not gone idle. A row that fails either is dead whether or not a
- * request has come along to notice — the middleware only deletes a session
- * when its own token shows up, so a token that simply expires leaves its row
- * behind. The Sessions page used to list those as devices still signed in,
- * and the admin "sessions revoked" count included them. The cron below sweeps
- * them; this predicate keeps the reads honest in between.
- */
-const LIVE_SESSION_SQL = `created_at > ?1 - ${SESSION_JWT_LIFETIME_SECONDS} AND last_used_at > ?1 - ${SESSION_IDLE_TIMEOUT_SECONDS}`;
+import { LIVE_SESSION_SQL, SESSION_IDLE_TIMEOUT_SECONDS, SESSION_JWT_LIFETIME_SECONDS } from './sessionConfig';
 
 // --- Site notice ---
 // One row, id 1: there is only ever one banner. Taking a notice down blanks the
@@ -627,6 +611,44 @@ export default {
                 // must not reach account, sharing or HRT-management routes.
                 if (payload.hrt === true && !url.pathname.startsWith('/api/tool/v1/')) {
                     return jsonError('FORBIDDEN', 'This token is limited to tool operations', 403);
+                }
+
+                // --- sliding session refresh (ordinary user web sessions only) ---
+                if (url.pathname === '/api/auth/refresh' && request.method === 'POST') {
+                    if (payload.role !== 'user' || tokenScope === 'f2f' || payload.hrt === true) {
+                        return jsonError('FORBIDDEN', 'This token cannot be refreshed', 403);
+                    }
+                    if (!(await checkRateLimit(env, `auth-refresh:${userId}`, 10))) {
+                        return jsonError('RATE_LIMITED', 'Too many requests. Please try again later.', 429, {
+                            'Retry-After': '60',
+                        });
+                    }
+                    const nowSec = Math.floor(Date.now() / 1000);
+                    const expiresAt = nowSec + SESSION_JWT_LIFETIME_SECONDS;
+                    const secret = new TextEncoder().encode(jwtSecret);
+                    const refreshedToken = await new SignJWT({
+                        sub: userId,
+                        username: typeof payload.username === 'string' ? payload.username : '',
+                        role: 'user',
+                        sid: sessionId,
+                    })
+                        .setProtectedHeader({ alg: 'HS256' })
+                        .setIssuedAt(nowSec)
+                        .setExpirationTime(expiresAt)
+                        .sign(secret);
+                    await env.DB.prepare('UPDATE sessions SET last_used_at = ? WHERE id = ? AND user_id = ?')
+                        .bind(nowSec, sessionId, userId)
+                        .run();
+                    return withSecurityHeaders(
+                        new Response(JSON.stringify({ token: refreshedToken, expiresAt }), {
+                            status: 200,
+                            headers: {
+                                ...corsHeaders,
+                                'Content-Type': 'application/json',
+                                'Cache-Control': 'no-store',
+                            },
+                        }),
+                    );
                 }
 
                 // --- hrt pairing web UI (same session auth) ---

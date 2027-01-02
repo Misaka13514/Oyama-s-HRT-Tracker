@@ -118,6 +118,23 @@ export function sessionIdFromToken(token: string | null): string | null {
     }
 }
 
+/**
+ * Read the `exp` claim (epoch ms) from a session JWT to decide when to ask the
+ * server for a fresh token. Nothing here trusts the value for authorization.
+ */
+export function tokenExpiryMs(token: string | null): number | null {
+    if (!token) return null;
+    try {
+        const payload = token.split('.')[1];
+        if (!payload) return null;
+        const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const claims = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+        return typeof claims?.exp === 'number' && Number.isFinite(claims.exp) ? claims.exp * 1000 : null;
+    } catch {
+        return null;
+    }
+}
+
 export function serializeAttestationCredential(credential: PublicKeyCredential): object {
     const r = credential.response as AuthenticatorAttestationResponse;
     return {
@@ -526,5 +543,14 @@ export const authService = {
             throw err;
         }
         return (await res.json()) as AuthResponse;
+    },
+
+    async refresh(token: string): Promise<{ token: string; expiresAt: number }> {
+        const res = await apiFetch('/api/auth/refresh', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw await apiErrorFrom(res);
+        return (await res.json()) as { token: string; expiresAt: number };
     },
 };
