@@ -5,6 +5,7 @@ import {
     AuthResponse,
     rememberDevicePass,
     sessionIdFromToken,
+    tokenExpiryMs,
     type PasskeyStepUp,
 } from '../services/auth';
 import { cacheCloudKey, deriveAndCacheCloudKey, getCloudKey } from '../utils/cloudBackup';
@@ -202,6 +203,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         window.addEventListener(UNAUTHORIZED_EVENT, handler);
         return () => window.removeEventListener(UNAUTHORIZED_EVENT, handler);
     }, []);
+
+    // Proactively renew active user sessions when less than 3.5 days remain
+    // on the current 7-day JWT, so regular users do not get logged out weekly.
+    const refreshingRef = useRef(false);
+    useEffect(() => {
+        const REFRESH_WINDOW_MS = 3.5 * 24 * 60 * 60 * 1000;
+        const maybeRefresh = async () => {
+            if (refreshingRef.current) return;
+            const current = localStorage.getItem('auth_token');
+            if (!current) return;
+            const expMs = tokenExpiryMs(current);
+            if (!expMs) return;
+            const remaining = expMs - Date.now();
+            if (remaining <= 0 || remaining > REFRESH_WINDOW_MS) return;
+            refreshingRef.current = true;
+            try {
+                const { token: fresh } = await authService.refresh(current);
+                // Ignore if the user signed out or switched accounts mid-flight.
+                if (localStorage.getItem('auth_token') !== current) return;
+                localStorage.setItem('auth_token', fresh);
+                setToken(fresh);
+            } catch {
+                /* Best-effort: transient errors retry on next focus/load; 401 X-Session-Invalid is handled globally. */
+            } finally {
+                refreshingRef.current = false;
+            }
+        };
+        void maybeRefresh();
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') void maybeRefresh();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        return () => document.removeEventListener('visibilitychange', onVisible);
+    }, [token]);
 
     const updateProfile = async (username: string) => {
         if (!token) return;
